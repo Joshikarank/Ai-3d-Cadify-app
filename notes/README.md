@@ -10,6 +10,7 @@ Each folder records the following, so that later work never has to re-read the s
 |---|---|---|---|---|
 | [17.332.01](17.332.01/NOTES.md) | Housing, water pump BS-VI (viscous fan) | vector PDF | `src/model.js` | http://localhost:5173/ |
 | [38.018.40](38.018.40/NOTES.md) | Water pump assy (with cosmetic port), Simpson | raster JPG | `src/assy_model.js` | http://localhost:5173/assy.html |
+| [38.018.40-mold](38.018.40-mold/NOTES.md) | Printed-sand moulds for body + impeller of 38.018.40 | (from the assy model) | `tools/mold/` (CadQuery) | STEP/STL in `output/38.018.40/mold/` |
 
 ## Raster workflow (drawings with no vector data)
 1. Rotate the sheet upright and save `rot.png`.
