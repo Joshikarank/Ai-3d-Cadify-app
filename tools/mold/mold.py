@@ -194,7 +194,8 @@ def build_mould(label, cast, zp, cores, prints, sockets, core_vents, mould_vents
 
 def check_mould(label, M):
     log(f'  [{label}] checks: solids, interferences, volume balance')
-    pieces = dict(cope=M['cope'], drag=M['drag'], **{f'core_{k}': v for k, v in M['cores'].items()})
+    pieces = dict(cope=M['cope'], drag=M['drag'], **{f'core_{k}': v for k, v in M['cores'].items()},
+                  **{f'chill_{k}': v for k, v in M.get('chills', {}).items()})
     res = dict(pieces={}, interference={}, )
     for k, s in pieces.items():
         res['pieces'][k] = dict(solids=len(s.Solids()), valid=s.isValid(), volume_cm3=round(vol(s) / 1000, 2),
@@ -212,11 +213,12 @@ def check_mould(label, M):
     blk = M['block']
     Vm_in = ivol(metal, blk)
     Vcores_in = sum(ivol(c, blk) for c in M['cores'].values())
-    gaps = Vb - vol(M['cope']) - vol(M['drag']) - Vcores_in - Vm_in
+    Vchill = sum(vol(c) for c in M.get('chills', {}).values())
+    gaps = Vb - vol(M['cope']) - vol(M['drag']) - Vcores_in - Vm_in - Vchill
     # what the gaps should be: key-socket clearance + print-socket clearance + vent holes in the sand + core vents
     try:   # explicit gap solid (OCC can fail on this big union; the balance above does not need it)
         gap_solid = blk.cut(M['cope']).cut(M['drag']).cut(metal)
-        for c in M['cores'].values():
+        for c in list(M['cores'].values()) + list(M.get('chills', {}).values()):
             gap_solid = gap_solid.cut(c)
         comps = sorted((vol(s) for s in gap_solid.Solids()), reverse=True)
         Vgs = vol(gap_solid)
@@ -402,6 +404,26 @@ def body():
     cores = dict(C1=C1, C2=C2)
     M = build_mould('body', cast, zp, cores, None, socks, None, mvents + cvent1 + cvent2, gat, risers, vents)
     M['filter'] = filt
+    # ---- chill: the pour simulation (tools/mold/pour_sim.py) showed the bearing boss + hub ring
+    # freezing last (~110 s) while the thin housing walls that connect them to the risers freeze at
+    # 20-40 s -> isolated liquid pocket. No riser can reach it (core C1 above, boss points down).
+    # Fix = conformal external chill: the drag sand around the boss / under the hub ring is replaced
+    # by a grey-iron (or steel) insert, which extracts heat ~10x faster than sand (effusivity
+    # 12 000 vs 1 170 W s^0.5 m^-2 K^-1). It is dropped into its pocket in the drag from above
+    # before the cores are set (its top face is the parting plane, so it is not trapped).
+    CHILL = dict(r=40.0, z0=-64.0)   # whole bearing boss (its end face, Z' ~ -66, stays in sand)
+    zone = Solid.makeCylinder(CHILL['r'], 0.05 - CHILL['z0'], V(0, 0, CHILL['z0']))
+    chill = M['drag'].intersect(zone).clean()
+    parts_ch = sorted(chill.Solids(), key=lambda x: -x.Volume())
+    chill = parts_ch[0]
+    M['drag'] = M['drag'].cut(chill).clean()
+    M['chills'] = dict(hub=chill)
+    rep['chill'] = dict(where='around the bearing boss and under the hub ring (drag), r <= 40 mm, Z\' -64 .. 0',
+                        why='pour simulation: isolated liquid pocket at the boss / hub ring (last to freeze, cut off from the risers)',
+                        material='grey iron or steel chill, clean, dry, refractory-washed (zircon), pre-heated ~150 degC',
+                        volume_cm3=round(vol(chill) / 1000, 1), mass_kg=round(vol(chill) * 7.2e-6, 2),
+                        fragments_dropped_mm3=[round(x.Volume(), 1) for x in parts_ch[1:]], drag_solids=len(M['drag'].Solids()))
+    log(f'  [body] chill {rep["chill"]["volume_cm3"]} cm3, {rep["chill"]["mass_kg"]} kg; drag solids {rep["chill"]["drag_solids"]}')
     for k in ('cope', 'drag'):
         M[k].exportBrep(f'{OUT}/_body_{k}.brep')
     for k, c in M['cores'].items():
@@ -433,6 +455,7 @@ def body():
     export(M['drag'], 'body_mould_drag')
     export(M['cores']['C1'], 'body_core_C1')
     export(M['cores']['C2'], 'body_core_C2')
+    export(M['chills']['hub'], 'body_chill_hub')
     export(filt, 'body_filter_50x50x22', stl=False)
     asm = cq.Assembly(name='38.018.40_body_mould')
     asm.add(M['drag'], name='drag', color=cq.Color(0.80, 0.70, 0.50, 1))
@@ -440,6 +463,7 @@ def body():
     asm.add(M['cores']['C1'], name='core_C1', color=cq.Color(0.45, 0.55, 0.70, 1))
     asm.add(M['cores']['C2'], name='core_C2', color=cq.Color(0.45, 0.70, 0.60, 1))
     asm.add(filt, name='filter', color=cq.Color(0.3, 0.3, 0.3, 1))
+    asm.add(M['chills']['hub'], name='chill', color=cq.Color(0.30, 0.33, 0.38, 1))
     asm.add(M['cast'], name='casting_reference', color=cq.Color(0.85, 0.35, 0.25, 1))
     asm.add(M['gating'], name='gating_risers_vents_reference', color=cq.Color(0.95, 0.55, 0.2, 1))
     try:
@@ -558,8 +582,10 @@ def sections_plot(label, M, zp, planes):
     layers = [('drag', M['drag'], '#cdb27f'), ('cope', M['cope'], '#e6d3a3')]
     for k, c in M['cores'].items():
         layers.append((f'core {k}', c, '#7f95b5' if k == 'C1' else '#7fb59f'))
+    for k, c in M.get('chills', {}).items():
+        layers.append((f'chill ({k})', c, '#4a5260'))
     layers.append(('metal (casting + gating)', M['metal'], '#d9583b'))
-    mans = [(n, A.to_manifold(A.cq_mesh(s, tol=0.05, ang=0.2)), c) for n, s, c in layers]
+    mans = [(n, A.manifold_of(s), c) for n, s, c in layers]
     n = len(planes)
     cols = 2 if n > 1 else 1
     rows = math.ceil(n / cols)

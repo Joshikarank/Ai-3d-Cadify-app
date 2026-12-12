@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1500, height: 950 } });
-await p.goto('http://localhost:5173/'); await p.waitForFunction(() => window.__ready);
+await p.goto('http://localhost:5173/housing.html'); await p.waitForFunction(() => window.__ready);
 await p.evaluate(() => window.__app.setView('rear')); await p.waitForTimeout(800);
 for (const [x, y] of [[750, 470], [930, 470], [1060, 600], [700, 560], [1000, 330]]) {
   await p.mouse.move(x, y); await p.waitForTimeout(300);

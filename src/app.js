@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fetchPacked } from './pack.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
@@ -39,7 +40,7 @@ let clipping = false;
 
 async function loadMode(mode) {
   if (!state.data[mode]) {
-    const [meta, bin] = await Promise.all([fetch(`/model/${mode}.json`).then((r) => r.json()), fetch(`/model/${mode}.bin`).then((r) => r.arrayBuffer())]);
+    const [meta, bin] = await Promise.all([fetch(`/model/${mode}.json`).then((r) => r.json()), fetchPacked(`/model/${mode}.bin.pk`)]);
     const n = meta.count * 3;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, 0, n), 3));

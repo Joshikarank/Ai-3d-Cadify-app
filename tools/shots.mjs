@@ -3,7 +3,7 @@ const views = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1500, height: 950 } });
 const errs = []; p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(String(e)));
-await p.goto('http://localhost:5173/'); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+await p.goto('http://localhost:5173/housing.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
 for (const v of views) {
   const [name, mode, sec, pos] = v.split(':');
   await p.evaluate(async ([name, mode, sec, pos]) => {

@@ -121,3 +121,14 @@ def wall_thickness(mesh, n=20000, seed=1):
     t = np.full(len(pts), np.nan)
     t[ir] = np.linalg.norm(loc - org[ir], axis=1)
     return pts, t
+
+
+def manifold_of(shape, tols=((0.05, 0.2), (0.02, 0.15), (0.01, 0.1), (0.1, 0.3))):
+    """Mesh a B-rep into a Manifold, retrying finer / coarser tessellations if one is not 2-manifold."""
+    err = None
+    for tol, ang in tols:
+        try:
+            return to_manifold(cq_mesh(shape, tol=tol, ang=ang))
+        except Exception as e:      # manifold3d.ManifoldError: Not manifold
+            err = e
+    raise err

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { fetchPacked } from './pack.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
@@ -31,8 +32,9 @@ const state = { parts: [], sel: null, hover: null, measuring: false, measPts: []
 
 async function load() {
   const idx = await fetch('/assy/index.json').then((r) => r.json());
-  for (const meta of idx.parts) {
-    const bin = await fetch(`/assy/${meta.key}.bin`).then((r) => r.arrayBuffer());
+  const bins = await Promise.all(idx.parts.map((meta) => fetchPacked(`/assy/${meta.key}.bin.pk`)));
+  for (const [k, meta] of idx.parts.entries()) {
+    const bin = bins[k];
     const n = meta.count * 3; const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, 0, n), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(bin, n * 4, n), 3));

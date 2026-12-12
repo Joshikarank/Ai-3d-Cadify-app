@@ -163,7 +163,7 @@ Grey cast iron **EN-GJL-200 / IS 210 FG 200**. It is the usual material for trac
 | Finished part vs Manifold model (symmetric difference) | 0.224 % | 0.566 % |
 | Casting valid / 1 solid | ✓ 307.989 cm³ | ✓ 23.471 cm³ |
 | Finished − casting (stock everywhere) | 0.000 mm³ | 0.000 mm³ |
-| Cope / drag / cores: 1 valid solid each | ✓ / ✓ / ✓ ✓ | ✓ / ✓ |
+| Cope / drag / cores (/ chill): 1 valid solid each | ✓ / ✓ / ✓ ✓ / ✓ | ✓ / ✓ |
 | Pairwise interferences (incl. with metal) | all 0.000 | all 0.000 |
 | Volume balance: block − pieces − metal = expected gaps | 12.271 vs 12.309 cm³ (key clearances 0.948 + print clearances / vents 11.36) | 0.943 vs 0.948 cm³ |
 | Mould block (mm) | 375.7 × 271.7 × 199.7 | 178.8 × 121.6 × 122.9 |
@@ -173,15 +173,14 @@ Grey cast iron **EN-GJL-200 / IS 210 FG 200**. It is the usual material for trac
 Section plots: [img/body_mould_sections.png](img/body_mould_sections.png), [img/impeller_mould_sections.png](img/impeller_mould_sections.png).
 
 ## 10. Open points / risks (read before pouring)
-1. **Impeller vanes about 2.0–2.8 mm thick: misrun risk.**
+1. **Impeller vanes about 2.0–2.8 mm thick.** The pour simulation fills them with metal at ≥ 1363 °C (SIMULATION.md), so there is no misrun at 1400 °C / 1.1 s. Do not pour colder.
    - Pour hot (1400–1440 °C) and fast (1.1 s).
    - Confirm the vane thickness on the detail drawing 38.002.01(N); the assembly drawing does not give it.
    - The p1 values below 1 mm come from rays grazing the swept vane tips (artifacts).
 2. **Body walls about 3 mm** at the eye wall, the inlet-chamber housing and the bypass pipe. Castable in grey iron, but close to the minimum. Confirm on drg 38.014.01B.
-3. **Isolated hot spot at the hub / boss junction (M 3.23):**
-   - it cannot be top-fed;
-   - in grey iron, graphite expansion normally closes it;
-   - **run a solidification simulation (MAGMA / ProCAST / FLOW-3D)**, or add a chill there if porosity is found.
+3. **Hub / bearing-boss hot spot: fixed with a chill.** The in-house pour simulation ([SIMULATION.md](SIMULATION.md)) confirmed an isolated liquid pocket here (27.6 cm³ cut off from all risers). A conformal chill insert, `body_chill_hub` (201 cm³, ≈ 1.45 kg grey iron or steel), now sits in the drag around the whole boss and under the hub ring, and the pocket is gone.
+   - Small residual pockets remain where the bypass and inlet passages meet the hub, plus one at the inlet hose bead. Worst-case void is ≤ Ø6.5 mm equivalent with no graphite credit.
+   - Check these on the first article (X-ray / CT or sectioning).
 4. **Sharp junctions:** pipe-to-body and outlet-base junctions on the body, and some impeller vane roots. Hand-blend in the print STL or accept them. Sharp corners give a small hot-tear and stress-raiser risk.
 5. **Material assumed** EN-GJL-200. For SG iron, change `MAT` (shrink about 0.5–0.8 %, β about 5 %, larger risers) and re-run.
 6. **Internal passages are interpreted:** the volute and inlet chamber came from the assembly section only. Check against the body and impeller detail drawings before cutting metal.
@@ -198,6 +197,7 @@ Section plots: [img/body_mould_sections.png](img/body_mould_sections.png), [img/
 | `body_pattern_size.step`, `impeller_pattern_size.step` | casting × 1.010 (shrink), in part coordinates |
 | `body_mould_cope / drag .step/.stl` | **print these**: body mould halves |
 | `body_core_C1 / C2 .step/.stl` | **print these**: body cores |
+| `body_chill_hub.step/.stl` | chill insert: **machine or cast it** (grey iron / steel), do not print; it sits in the drag pocket |
 | `impeller_mould_cope / drag .step/.stl` | **print these**: impeller mould halves |
 | `body_filter_50x50x22.step` | filter placeholder (buy, do not print) |
 | `*_mould_assembly.step` | everything assembled, coloured, for review |
@@ -223,3 +223,6 @@ Section plots: [img/body_mould_sections.png](img/body_mould_sections.png), [img/
   - capped section cut on X′ / Y′ / Z′;
   - checks, pour data and risers read from the report.
 - Screenshots: `node tools/shots_mold.mjs <dir>`.
+
+## 13. Pour simulation
+Done in-house (no paid software). Method, validation, results and limits: [SIMULATION.md](SIMULATION.md). Playback: `/mold.html`, panel "Pour simulation".

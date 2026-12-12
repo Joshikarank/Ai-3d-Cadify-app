@@ -11,8 +11,8 @@ DST = os.path.join(ROOT, 'public', 'mold')
 
 LABEL = {'drag': 'Drag (lower half)', 'cope': 'Cope (upper half)', 'core_C1': 'Core C1 (inlet / eye / bores / bypass)',
          'core_C2': 'Core C2 (outlet bore)', 'filter': 'Ceramic foam filter 50×50×22',
-         'casting_reference': 'Casting (metal)', 'gating_risers_vents_reference': 'Gating, risers, vents (metal)'}
-ROLE = {'drag': 'sand', 'cope': 'sand', 'core_C1': 'core', 'core_C2': 'core', 'filter': 'filter',
+         'chill': 'Chill insert (grey iron / steel)', 'casting_reference': 'Casting (metal)', 'gating_risers_vents_reference': 'Gating, risers, vents (metal)'}
+ROLE = {'drag': 'sand', 'cope': 'sand', 'core_C1': 'core', 'core_C2': 'core', 'filter': 'filter', 'chill': 'core',
         'casting_reference': 'metal', 'gating_risers_vents_reference': 'metal'}
 
 report = json.load(open(os.path.join(SRC, 'report.json'), encoding='utf-8'))
@@ -33,6 +33,17 @@ for part in ('body', 'impeller'):
                           color=col[:3], volume_cm3=round(shp.Volume() / 1000, 3),
                           bbox=[round(v, 2) for v in (bb.xmin, bb.ymin, bb.zmin, bb.xmax, bb.ymax, bb.zmax)]))
         print(part, name, os.path.getsize(os.path.join(DST, f)) // 1024, 'kB')
+    # after-casting states, mould orientation at nominal (room-temperature) size:
+    # X' = X, Y' = -Y, Z' = Zp - Z  (same 180 deg turn about X as the mould, without the 1 % shrink scale)
+    zp = {'body': 25.4, 'impeller': 0.8}[part]
+    for nm, lab in (('casting', 'Casting, fettled (nominal size)'), ('finished', 'Finished part (machined)')):
+        shp = cq.importers.importStep(os.path.join(SRC, f'{part}_{nm}.step')).val()
+        shp = shp.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, zp))
+        f = f'{part}/after_{nm}.stl'
+        shp.exportStl(os.path.join(DST, f), tolerance=0.05, angularTolerance=0.2)
+        items.append(dict(name=f'after_{nm}', label=lab, role='after', file=f, color=[0.62, 0.64, 0.68] if nm == 'finished' else [0.42, 0.40, 0.38],
+                          volume_cm3=round(shp.Volume() / 1000, 3)))
+        print(part, f, os.path.getsize(os.path.join(DST, f)) // 1024, 'kB')
     r = report[part]
     index[part] = dict(items=items, report=dict(casting=r['casting'], risers=r['risers'], gating=r['gating'],
                                                  cope_lift=r.get('cope_lift'), cores=r.get('cores'),

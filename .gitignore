@@ -31,3 +31,6 @@ Thumbs.db
 test-results/
 playwright-report/
 .venv-cq/
+
+# Python / numba caches
+__pycache__/

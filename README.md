@@ -2,8 +2,13 @@
 
 | Drawing | What | Viewer | Build |
 |---|---|---|---|
-| 17.332.01 | Housing, water pump BS-VI (viscous fan), from vector PDF | http://localhost:5173/ | `npm run build-model` |
+| 17.332.01 | Housing, water pump BS-VI (viscous fan), from vector PDF | http://localhost:5173/housing.html | `npm run build-model` |
 | 38.018.40 | Water pump assembly, Simpson, 5 parts, from raster JPG | http://localhost:5173/assy.html | `npm run build-assy` |
+| 38.018.40 | Printed-sand moulds + pour simulation | http://localhost:5173/mold.html | `tools/mold/run_sim_all.sh` |
+
+Home page http://localhost:5173/ lists all models; each viewer has a top menu to switch between them (list in `src/models.js`). `npm run dev` for development, `npm run build` writes the static site to `dist/` (deployable as-is, e.g. Vercel with the Vite preset). `npm run thumbs` refreshes the home-page pictures in `public/thumbs/` (dev server must be running).
+
+Web assets are packed losslessly (`npm run pack` = `tools/pack_assets.mjs`): every `.stl` / `.bin` under `public/` becomes `*.pk` (indexed vertices, delta-coded and byte-shuffled columns, gzip). It is 34 MB raw and 4.8 MB packed. The packer decodes each file again with the viewer's decoder (`src/pack.js`) and checks it matches exactly before it removes the raw file. `build-model`, `build-assy` and `tools/mold/run_sim_all.sh` run it automatically. `vercel.json` sets the build command, output folder and cache headers.
 
 All extracted measurements, notes and modelling decisions are recorded per drawing in [notes/](notes/README.md).
 

@@ -1,0 +1,115 @@
+{
+ "part": "impeller",
+ "pitch_mm": 0.6,
+ "grid": [
+  281,
+  186,
+  197
+ ],
+ "origin": [
+  -112.66270751953125,
+  -55.495425415039065,
+  -42.37499923706055
+ ],
+ "T_pour_C": 1400.0,
+ "t_pour_s": 1.09,
+ "chill_cm3": 0.0,
+ "T_flow_loss_C": 10.0,
+ "dt_s": 0.008639999999999998,
+ "steps": 12000,
+ "t_end_s": 103.7,
+ "wall_s": 1362,
+ "materials": {
+  "iron": {
+   "rho": 7000.0,
+   "c": 800.0,
+   "k": 35.0,
+   "L": 230000.0,
+   "T_liq": 1175.0,
+   "T_eut": 1150.0,
+   "T_sol": 1140.0,
+   "fs_eut": 0.3
+  },
+  "sand": {
+   "rho": 1500.0,
+   "c": 1100.0,
+   "k": 0.8
+  },
+  "chill": {
+   "rho": 7200.0,
+   "c": 600.0,
+   "k": 40.0
+  },
+  "h_chill_W_m2K": 2000.0,
+  "T0": 25.0,
+  "fs_crit": 0.7
+ },
+ "cells": {
+  "metal": 419726,
+  "casting": 107614,
+  "risers": 99850,
+  "seeds": 144036,
+  "unreached": 0,
+  "unreached_in_casting": 0
+ },
+ "volumes_cm3": {
+  "casting_voxel": 23.24,
+  "casting_exact": 24.15,
+  "gating_voxel": 67.42
+ },
+ "fill": {
+  "complete": true,
+  "casting_T_at_fill_min_C": 1363.2,
+  "casting_T_at_fill_p1_C": 1371.2,
+  "casting_fs_at_fill_max": 0.0,
+  "casting_cells_mushy_at_fill": 0,
+  "casting_cells_fs_over_0_3_at_fill": 0
+ },
+ "solidification": {
+  "casting_t_solid_max_s": 73.8,
+  "casting_t_solid_median_s": 19.7,
+  "risers": [
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "D": 26,
+    "H": 39,
+    "type": "blind + Ø5 atmospheric vent",
+    "t_solid_s": 101.6
+   }
+  ]
+ },
+ "niyama": {
+  "casting_min": 0.01,
+  "casting_p1": 3.14,
+  "frac_below_1": 0.0002
+ },
+ "pockets_grey_iron": [],
+ "pockets_grey_iron_total": 0,
+ "shrink_grey_iron_mm3": 0,
+ "pockets": [],
+ "pockets_total": 0,
+ "pocket_volume_total_mm3": 0,
+ "shrink_total_mm3_no_graphite_credit": 0,
+ "web": {
+  "file": "sim/impeller.bin",
+  "n": 419726,
+  "t_quant_s": 0.02,
+  "layout": [
+   "ijk u16x3",
+   "fill_ms u16",
+   "t_liq u16",
+   "t_sol u16",
+   "T_fill_C u16",
+   "niyama x10 u8",
+   "flags u8"
+  ],
+  "flags": {
+   "casting": 1,
+   "riser": 2,
+   "sprue": 4,
+   "pocket_grey_iron": 8,
+   "pocket_conservative": 16
+  }
+ }
+}

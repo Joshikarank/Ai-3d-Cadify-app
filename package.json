@@ -4,10 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite --port 5173",
-    "build-model": "node tools/build.mjs",
-    "build-assy": "node tools/build_assy.mjs"
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "build-model": "node tools/build.mjs && node tools/pack_assets.mjs",
+    "build-assy": "node tools/build_assy.mjs && node tools/pack_assets.mjs",
+    "thumbs": "node tools/thumbs.mjs",
+    "pack": "node tools/pack_assets.mjs"
   },
   "keywords": [],
   "author": "",

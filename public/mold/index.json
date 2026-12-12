@@ -11,7 +11,7 @@
      0.700000005816421,
      0.5000000034286967
     ],
-    "volume_cm3": 11971.765,
+    "volume_cm3": 11770.364,
     "bbox": [
      -231.58,
      -145.55,
@@ -102,6 +102,26 @@
     ]
    },
    {
+    "name": "chill",
+    "label": "Chill insert (grey iron / steel)",
+    "role": "core",
+    "file": "body/chill.stl",
+    "color": [
+     0.2999999961013092,
+     0.3299999972442969,
+     0.3800000025127421
+    ],
+    "volume_cm3": 201.401,
+    "bbox": [
+     -40.06,
+     -40.06,
+     -64.17,
+     40.06,
+     40.05,
+     0.11
+    ]
+   },
+   {
     "name": "casting_reference",
     "label": "Casting (metal)",
     "role": "metal",
@@ -140,6 +160,30 @@
      78.35,
      79.95
     ]
+   },
+   {
+    "name": "after_casting",
+    "label": "Casting, fettled (nominal size)",
+    "role": "after",
+    "file": "body/after_casting.stl",
+    "color": [
+     0.42,
+     0.4,
+     0.38
+    ],
+    "volume_cm3": 307.989
+   },
+   {
+    "name": "after_finished",
+    "label": "Finished part (machined)",
+    "role": "after",
+    "file": "body/after_finished.stl",
+    "color": [
+     0.62,
+     0.64,
+     0.68
+    ],
+    "volume_cm3": 280.083
    }
   ],
   "report": {
@@ -324,20 +368,25 @@
      "cope∩drag": 0.0,
      "cope∩core_C1": 0.0,
      "cope∩core_C2": 0.0,
+     "cope∩chill_hub": 0.0,
      "cope∩metal": 0.0,
      "drag∩core_C1": 0.0,
      "drag∩core_C2": 0.0,
+     "drag∩chill_hub": 0.0,
      "drag∩metal": 0.0,
      "core_C1∩core_C2": 0.0,
+     "core_C1∩chill_hub": 0.0,
      "core_C1∩metal": 0.0,
-     "core_C2∩metal": 0.0
+     "core_C2∩chill_hub": 0.0,
+     "core_C2∩metal": 0.0,
+     "chill_hub∩metal": 0.0
     },
     "volume_balance": {
      "block_cm3": 20386.26,
      "pieces_cm3": 19732.15,
      "metal_cavity_cm3": 645.619,
      "metal_in_block_cm3": 641.832,
-     "residual_gaps_cm3": 12.271,
+     "residual_gaps_cm3": 12.27,
      "gap_solid_cm3": 12.271,
      "gap_components": 10,
      "largest_gaps_mm3": [
@@ -371,7 +420,7 @@
     "drag": {
      "solids": 1,
      "valid": true,
-     "volume_cm3": 11971.76
+     "volume_cm3": 11770.36
     },
     "core_C1": {
      "solids": 1,
@@ -382,6 +431,11 @@
      "solids": 1,
      "valid": true,
      "volume_cm3": 52.38
+    },
+    "chill_hub": {
+     "solids": 1,
+     "valid": true,
+     "volume_cm3": 201.4
     }
    }
   }
@@ -467,6 +521,30 @@
      30.3,
      76.57
     ]
+   },
+   {
+    "name": "after_casting",
+    "label": "Casting, fettled (nominal size)",
+    "role": "after",
+    "file": "impeller/after_casting.stl",
+    "color": [
+     0.42,
+     0.4,
+     0.38
+    ],
+    "volume_cm3": 23.471
+   },
+   {
+    "name": "after_finished",
+    "label": "Finished part (machined)",
+    "role": "after",
+    "file": "impeller/after_finished.stl",
+    "color": [
+     0.62,
+     0.64,
+     0.68
+    ],
+    "volume_cm3": 15.051
    }
   ],
   "report": {
