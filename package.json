@@ -1,0 +1,29 @@
+{
+  "name": "cadify",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "build-model": "node tools/build.mjs && node tools/pack_assets.mjs",
+    "build-assy": "node tools/build_assy.mjs && node tools/pack_assets.mjs",
+    "thumbs": "node tools/thumbs.mjs",
+    "pack": "node tools/pack_assets.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "manifold-3d": "^3.5.5",
+    "three": "^0.187.0",
+    "three-bvh-csg": "^0.0.19",
+    "three-mesh-bvh": "^0.10.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "vite": "^8.4.1"
+  }
+}
