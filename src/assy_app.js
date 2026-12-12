@@ -28,7 +28,7 @@ const EXPLODE = { I: -55, W: -30, B: 0, S: 120, Q: 215 };
 const ROTATES = { Q: 1, S: 1, I: 1, W: 0 };
 const clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e6);
 const edgeMat = new THREE.LineBasicMaterial({ color: 0x14181e, transparent: true, opacity: 0.5, clippingPlanes: [clipPlane] });
-const state = { parts: [], sel: null, hover: null, measuring: false, measPts: [], clipping: false, ghost: false, spin: false };
+const state = { parts: [], sel: null, hover: null, measuring: false, measPts: [], clipping: false, ghost: false, spin: true };  // shaft spins by default
 
 async function load() {
   const idx = await fetch('/assy/index.json').then((r) => r.json());
