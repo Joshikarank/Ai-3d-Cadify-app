@@ -11,6 +11,9 @@ const css = `
 #topnav .home { font-weight:700; letter-spacing:.02em; }
 #topnav .sep { width:1px; height:18px; background:#2a313a; margin:0 3px; }
 #topnav .tog { display:none; }
+.credit-line { margin-top:14px; padding-top:10px; border-top:1px solid #2a313a; font-size:11px; color:#8b95a3; }
+.credit-line a { color:#4fb3ff; text-decoration:none; }
+.credit-line a:hover { text-decoration:underline; }
 @media (max-width: 1320px) {
   #topnav { left:auto; right:12px; top:auto; bottom:12px; transform:none; flex-direction:column; align-items:stretch; border-radius:12px; }
   #topnav .tog { display:block; background:none; border:0; color:#d9dee5; font:inherit; padding:6px 12px; cursor:pointer; text-align:left; }
@@ -34,3 +37,7 @@ nav.innerHTML =
   }).join('');
 nav.querySelector('.tog').onclick = () => nav.classList.toggle('open');
 document.body.appendChild(nav);
+
+// credit at the foot of each viewer's left panel
+document.querySelector('#left')?.insertAdjacentHTML('beforeend',
+  '<div class="credit-line">Made by Topup Technologies · <a href="https://topuptechnologies.com" target="_blank" rel="noopener">topuptechnologies.com</a></div>');
